@@ -46,8 +46,8 @@ android {
         // Reserve ten Android version codes per release (2.0.1 = 20010, 0.9.9 = 9090).
         // homedroid5.1 port: upstream version + "-a5.1", then "-a5.1-r2", "-r3" for port-only
         // releases on the same upstream version; each takes the next of its ten codes (r1 = 20011).
-        versionCode = 20012
-        versionName = "2.0.1-a5.1-r2"
+        versionCode = 20013
+        versionName = "2.0.1-a5.1-r3"
         testInstrumentationRunner = "dev.homedroid.CameraHardwareTest"
     }
 
