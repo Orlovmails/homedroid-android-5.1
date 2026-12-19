@@ -253,6 +253,7 @@ class ServerService : Service() {
         scheduler.scheduleWithFixedDelay({ runCatching { DeployOps(this, Paths(this)).refreshBalancer() } }, 1, AUTO_DEPLOY_MINUTES, TimeUnit.MINUTES)
         // Home-screen widgets, if any are placed. A failure must not cancel the schedule.
         scheduler.scheduleWithFixedDelay({ runCatching { StatusWidget.refresh(this) } }, 5, 60, TimeUnit.SECONDS)
+        scheduler.scheduleWithFixedDelay({ runCatching { StatusWidget.refreshClock(this) } }, 15, 10, TimeUnit.SECONDS)
         // Scheduled module backups: only queues the job; it runs behind installs and updates. Stops with the server.
         scheduler.scheduleWithFixedDelay(::checkBackups, 45, BACKUP_CHECK_SECONDS, TimeUnit.SECONDS)
         // Opt-in automatic updates (both off by default); stops with the service like the other schedules.

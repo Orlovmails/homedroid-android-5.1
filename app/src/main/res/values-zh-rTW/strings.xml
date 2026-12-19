@@ -21,6 +21,7 @@
     <string name="widget_description">你的手機與其上執行的服務</string>
     <string name="widget_phones">手機</string>
     <string name="widget_services">服務</string>
+    <string name="widget_current">%1$s mA</string>
 
     <!-- Shared chrome: every screen, sheet and dialog. -->
     <string name="common_back">返回</string>

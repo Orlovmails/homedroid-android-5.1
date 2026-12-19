@@ -21,6 +21,7 @@
     <string name="widget_description">Ваши телефоны и работающие на них службы</string>
     <string name="widget_phones">Телефоны</string>
     <string name="widget_services">Службы</string>
+    <string name="widget_current">%1$s мА</string>
 
     <!-- Shared chrome: every screen, sheet and dialog. -->
     <string name="common_back">Назад</string>

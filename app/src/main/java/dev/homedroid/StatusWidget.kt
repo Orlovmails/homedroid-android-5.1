@@ -6,9 +6,12 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.net.Uri
+import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
@@ -97,9 +100,9 @@ object WidgetModel {
         else -> "Battery"
     }
 
-    /** The clock widget's status line: "Online · 84% charging". */
-    fun clockLine(status: Status, battery: Int, charging: Boolean): String =
-        status.label + if (battery < 0) "" else " · $battery%" + if (charging) " charging" else ""
+    /** The clock widget's status line: "Online · 84% · +630 mA", or "Online · 84% charging" without a [current]. */
+    fun clockLine(status: Status, battery: Int, charging: Boolean, current: String? = null): String =
+        status.label + if (battery < 0) "" else " · $battery%" + if (!charging) "" else current?.let { " · $it" } ?: " charging"
 
     /**
      * The layouts, smallest first, with the least size (dp) each needs. Android 12+ gets them all
@@ -195,7 +198,28 @@ class StatusWidget : AppWidgetProvider() {
                 }
                 manager.updateAppWidget(id, views)
             }
-            for (id in clockIds) manager.updateAppWidget(id, DockClockWidget.views(ctx, manager.getAppWidgetOptions(id), d.status, d.dev.batteryPercent, d.dev.charging))
+            if (clockIds.isNotEmpty()) { clockStatus = d.status; drawClocks(ctx, manager, clockIds, d.status) }
+        }
+
+        /** The status from the last full refresh; null before one. */
+        @Volatile private var clockStatus: WidgetModel.Status? = null
+
+        /** Redraws only the clock widgets' battery part, while somebody can see it: the current changes by the second. */
+        fun refreshClock(context: Context) {
+            val ctx = context.applicationContext
+            val status = clockStatus ?: return
+            if (!ctx.systemService(PowerManager::class.java).isInteractive) return
+            val ids = DockClockWidget.ids(ctx)
+            if (ids.isNotEmpty()) drawClocks(ctx, AppWidgetManager.getInstance(ctx), ids, status)
+        }
+
+        private fun drawClocks(ctx: Context, manager: AppWidgetManager, ids: IntArray, status: WidgetModel.Status) {
+            val battery = ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            val percent = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+            val plugged = (battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
+            val current = if (plugged) runCatching { BatteryCurrent.read(ctx) }.getOrNull()
+                ?.let { ctx.getString(R.string.widget_current, BatteryCurrentCore.signed(it)) } else null
+            for (id in ids) manager.updateAppWidget(id, DockClockWidget.views(ctx, manager.getAppWidgetOptions(id), status, percent, plugged, current))
         }
 
         /** (width, height) in landscape and in portrait, from the widget's options. */
@@ -304,9 +328,9 @@ class DockClockWidget : AppWidgetProvider() {
         fun dockIntent(ctx: Context): PendingIntent =
             PendingIntent.getActivity(ctx, 3, DockActivity.intent(ctx, false), PendingIntent.FLAG_IMMUTABLE)
 
-        internal fun views(ctx: Context, options: Bundle, status: WidgetModel.Status, battery: Int, charging: Boolean): RemoteViews {
+        internal fun views(ctx: Context, options: Bundle, status: WidgetModel.Status, battery: Int, charging: Boolean, current: String?): RemoteViews {
             fun build(layout: Int) = RemoteViews(ctx.packageName, layout).apply {
-                setTextViewText(R.id.clock_status, WidgetModel.clockLine(status, battery, charging))
+                setTextViewText(R.id.clock_status, WidgetModel.clockLine(status, battery, charging, current))
                 setInt(R.id.status_dot, "setColorFilter", status.color)
                 setOnClickPendingIntent(android.R.id.background, dockIntent(ctx))
             }

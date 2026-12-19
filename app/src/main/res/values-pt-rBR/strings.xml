@@ -19,6 +19,7 @@
     <string name="widget_description">Seus celulares e os serviços rodando neles</string>
     <string name="widget_phones">Celulares</string>
     <string name="widget_services">Serviços</string>
+    <string name="widget_current">%1$s mA</string>
 
     <string name="common_back">Voltar</string>
     <string name="common_cancel">Cancelar</string>

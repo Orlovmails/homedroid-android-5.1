@@ -74,6 +74,8 @@ class WidgetModelTest {
         assertEquals("Online · 84% charging", WidgetModel.clockLine(online, 84, true))
         assertEquals("Online · 84%", WidgetModel.clockLine(online, 84, false))
         assertEquals("Online", WidgetModel.clockLine(online, -1, true))
+        assertEquals("Online · 84% · +630 mA", WidgetModel.clockLine(online, 84, true, "+630 mA"))
+        assertEquals("Online · 84%", WidgetModel.clockLine(online, 84, false, "+630 mA"))
     }
 
     @Test fun layoutForSize() {

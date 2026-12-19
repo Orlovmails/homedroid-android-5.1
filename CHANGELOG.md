@@ -6,6 +6,7 @@ What changed in each Homedroid release, newest first. Each release also has full
 ## Unreleased
 
 - New module: Node-RED (`nodered/node-red:5.0.10-minimal`, port 1880), with an admin login set up before the port opens and telemetry off.
+- The clock widget shows how fast the battery charges ("+630 mA") where the phone tells, and refreshes it every ten seconds while the screen is on.
 
 ## 2.0.1
 
