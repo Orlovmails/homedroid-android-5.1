@@ -26,3 +26,6 @@ site/media/homedroid-walkthrough.mp4
 
 # Local maintainer notes, kept out of the repository
 /RUNBOOK.md
+
+# Temp folders the qbittorrent-auth test leaves here on Windows
+/*qbt-auth-*/
