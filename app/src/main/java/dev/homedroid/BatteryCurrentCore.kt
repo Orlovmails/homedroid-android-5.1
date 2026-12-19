@@ -2,7 +2,7 @@ package dev.homedroid
 
 import kotlin.math.abs
 
-/** How fast the battery charges, for the clock widget; kept free of Android so it can be tested. */
+/** How fast the battery charges, for the clock widget and the dashboard; kept free of Android so it can be tested. */
 object BatteryCurrentCore {
     /** MediaTek's fuel gauge: the battery current in 0.1 mA, always positive. World readable. */
     const val MTK_GAUGE = "/sys/devices/platform/battery/FG_Battery_CurrentConsumption"
@@ -10,6 +10,14 @@ object BatteryCurrentCore {
     const val MTK_DIRECTION_SCRIPT = "dmesg | grep -a FGADC"
     private val DIRECTION = Regex("""\[FGADC] ([01]),""")
     private const val MAX_MA = 10_000
+    private const val FRESH_MS = 8_000L
+    private const val USABLE_MS = 30_000L
+
+    /** Whether a reading from [at] (null: none) should be followed by a newer one. */
+    fun due(at: Long?, now: Long): Boolean = at == null || now - at >= FRESH_MS
+
+    /** Whether a reading from [at] may still be shown as the current one. */
+    fun usable(at: Long, now: Long): Boolean = now - at in 0..USABLE_MS
 
     /** [ma] is the size; [charging] tells into the battery from out of it, null when the phone doesn't say. */
     data class Reading(val ma: Int, val charging: Boolean?)

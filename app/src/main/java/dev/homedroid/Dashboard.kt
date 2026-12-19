@@ -397,12 +397,15 @@ class Dashboard(private val ctx: Context) {
 
     private fun status(): JSONObject {
         val d = Device(ctx)
+        val charging = d.charging
         return JSONObject()
             .put("model", d.model)
             .put("android", d.android)
             .put("battery", d.batteryPercent)
             .put("batteryTemp", d.batteryTempC.toDouble())
-            .put("charging", d.charging)
+            .put("charging", charging)
+            // "+630", in mA; null where the phone doesn't tell, and until the first reading is in.
+            .put("batteryCurrent", BatteryCurrent.recent(ctx, charging)?.let { BatteryCurrentCore.signed(it) } ?: JSONObject.NULL)
             .put("hot", d.hot)
             .put("ramFreeMb", d.ramFreeMb)
             .put("ramTotalMb", d.ramTotalMb)

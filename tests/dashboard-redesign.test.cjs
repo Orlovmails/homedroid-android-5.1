@@ -1090,3 +1090,20 @@ test('start order: the card names what a module waits for, and the dialog saves 
   await cancelled;
   assert.equal(calls.length, 1);
 });
+test('the overview battery tile shows the charging current only where the phone tells it', () => {
+  const start = script.indexOf('function paintVitals(el, d)');
+  const tiles = script.slice(start, script.indexOf("  const stats = $('#ovStats', el);", start)) + '  return tiles; }';
+  const ctx = vm.createContext({stat: (id, name, value, sub) => ({id, value, sub}), esc: s => String(s).replaceAll('<', '&lt;'), level: () => '', gb: String,
+    rate: String, spark: () => '', hist: {cpu: [], rx: [], tx: []}, prefs: {units: {temp: 'C'}}, formatTemp: String});
+  vm.runInContext(tiles, ctx);
+  const battery = extra => {
+    ctx.d = {status: {battery: 71, charging: true, batteryTemp: 30, ramFreeMb: 1, ramTotalMb: 2, storageFreeMb: 1, storageTotalMb: 2,
+      metrics: {cpu: 1, cores: 4, rxBps: 0, txBps: 0, cpuTemp: 40, thermal: 'normal'}, ...extra}};
+    return vm.runInContext("paintVitals(null, d).find(t => t.id === 'battery')", ctx);
+  };
+  assert.equal(battery({batteryCurrent: '+800'}).value, '71<small>%</small> <small>+800 mA</small>');
+  assert.equal(battery({batteryCurrent: '+800'}).sub, 'Charging');
+  assert.equal(battery({batteryCurrent: null}).value, '71<small>%</small>');
+  assert.equal(battery({}).value, '71<small>%</small>', 'an older phone in the cluster');
+  assert.equal(battery({batteryCurrent: '<b>'}).value, '71<small>%</small> <small>&lt;b> mA</small>');
+});

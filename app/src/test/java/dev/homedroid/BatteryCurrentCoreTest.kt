@@ -33,6 +33,15 @@ class BatteryCurrentCoreTest {
         assertNull(BatteryCurrentCore.fromAndroid(Int.MAX_VALUE))
     }
 
+    @Test fun readingAge() {
+        assertEquals(true, BatteryCurrentCore.due(null, 0))
+        assertEquals(false, BatteryCurrentCore.due(1_000, 8_999))
+        assertEquals(true, BatteryCurrentCore.due(1_000, 9_000))
+        assertEquals(true, BatteryCurrentCore.usable(1_000, 31_000))
+        assertEquals(false, BatteryCurrentCore.usable(1_000, 31_001))
+        assertEquals(false, BatteryCurrentCore.usable(1_000, 999))
+    }
+
     @Test fun averageAndSign() {
         assertEquals(300, BatteryCurrentCore.average(listOf(100, 200, 600)))
         assertNull(BatteryCurrentCore.average(emptyList()))

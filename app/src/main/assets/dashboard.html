@@ -2049,6 +2049,7 @@ const DASH_ROWS = [
   ['Temperature', 'Temperatura', 'درجة الحرارة', 'Температура'],
   ['Battery', 'Bateria', 'البطارية', 'Батарея'],
   ['Charging', 'Carregando', 'يشحن', 'Заряжается'],
+  ['%1 mA', '%1 mA', '%1 mA', '%1 мА'],
   ['Memory in use', 'Memória em uso', 'الذاكرة المستخدمة', 'Используемая память'],
   ['Storage in use', 'Armazenamento em uso', 'التخزين المستخدم', 'Используемое хранилище'],
   ['Reach this phone', 'Acessar este celular', 'الوصول إلى هذا الهاتف', 'Доступ к этому телефону'],
@@ -7432,7 +7433,7 @@ function paintVitals(el, d) {
       `${mt.cpuTemp != null ? `CPU · battery ${formatTemp(s.batteryTemp, prefs.units.temp).replace(/<[^>]+>/g, '')}` : 'Battery'} · ${hot ? `<b style="color:var(--bad)">${esc(mt.thermal === 'normal' ? 'too hot' : mt.thermal)}</b>` : esc(mt.thermal)}`,
       Math.min(100, Math.max(0, (temp - 20) * 2.5)), hot ? 'bad' : temp >= 40 ? 'warn' : 'ok'),
     stat('net', 'Network', `<span class="updown"><span>↓ ${rate(mt.rxBps)}</span></span>`, `↑ ${rate(mt.txBps)} upload · whole phone`, 0, '', spark([hist.rx, hist.tx], 10240, ['', 'b'])),
-    stat('battery', 'Battery', `${s.battery}<small>%</small>`, s.charging ? 'Charging' : 'On battery', s.battery, level(s.battery, true)),
+    stat('battery', 'Battery', `${s.battery}<small>%</small>${s.batteryCurrent ? ` <small>${esc(s.batteryCurrent)} mA</small>` : ''}`, s.charging ? 'Charging' : 'On battery', s.battery, level(s.battery, true)),
     stat('memory', 'Memory in use', `${gb(s.ramTotalMb - s.ramFreeMb)}<small> / ${gb(s.ramTotalMb)} GB</small>`, `${gb(s.ramFreeMb)} GB free`, ram, level(ram)),
     stat('disk', 'Storage in use', `${gb(s.storageTotalMb - s.storageFreeMb)}<small> / ${gb(s.storageTotalMb)} GB</small>`, `${gb(s.storageFreeMb)} GB free`, disk, level(disk)),
   ];
